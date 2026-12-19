@@ -1,0 +1,26 @@
+[Unit]
+Description=ProstoDesk volunteer rendezvous
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pdmatch
+ExecStart=/usr/bin/python3 -I /usr/local/lib/pdmatch.py
+StateDirectory=pdmatch
+StateDirectoryMode=0700
+UMask=0077
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=96M
+LimitCORE=0
+MemorySwapMax=0
+
+[Install]
+WantedBy=multi-user.target
