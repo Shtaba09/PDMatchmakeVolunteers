@@ -1,0 +1,39 @@
+name: Publish volunteer 0.1.1
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/release.yml'
+      - 'releases/0.1.1/PDMatchmakeVolunteers-0.1.1.zip'
+permissions:
+  contents: write
+concurrency: volunteer-v0.1.1
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify and publish the original installer
+        working-directory: releases/0.1.1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          zip=PDMatchmakeVolunteers-0.1.1.zip
+          sha256sum -c SHA256SUMS.txt
+          unzip -tq "$zip"
+          for name in agent.py install.sh pdmatch.service; do
+            unzip -p "$zip" "$name" | cmp - "../../$name"
+          done
+          if gh release view v0.1.1 >/dev/null 2>&1; then
+            gh release download v0.1.1 --dir "$RUNNER_TEMP/check" -p "$zip"
+            cmp "$zip" "$RUNNER_TEMP/check/$zip"
+            exit 0
+          fi
+          gh release create v0.1.1 "$zip" SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --title 'ProstoDesk Volunteer 0.1.1 · Debian 12/13' \
+            --notes-file ../../RELEASE-0.1.1.md
